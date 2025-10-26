@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cálculo Diferencial</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                0 0 100px rgba(120, 119, 198, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(120, 119, 198, 0.5), 
+                rgba(255, 119, 198, 0.5), 
+                transparent);
+        }
+        
+        header {
+            background: linear-gradient(135deg, 
+                rgba(120, 119, 198, 0.2), 
+                rgba(255, 119, 198, 0.1));
+            padding: 35px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.1), 
+                transparent);
+            animation: shimmer 8s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ff6b9d, #7877c6, #78dbff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(120, 119, 198, 0.5);
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            color: #78dbff;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        .game-area {
+            padding: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid rgba(120, 119, 198, 0.3);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px 15px 0 0;
+            padding: 10px 10px 0 10px;
+        }
+        
+        .tab {
+            padding: 18px 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-bottom: 3px solid transparent;
+            color: rgba(255, 255, 255, 0.7);
+            border-radius: 12px 12px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(120, 119, 198, 0.2), 
+                transparent);
+            transition: left 0.6s;
+        }
+
+        .tab:hover::before {
+            left: 100%;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid #7877c6;
+            color: #ffffff;
+            background: rgba(120, 119, 198, 0.1);
+            box-shadow: 0 0 20px rgba(120, 119, 198, 0.3);
+        }
+        
+        .tab:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+            color: #78dbff;
+        }
+        
+        .content {
+            display: none;
+            animation: fadeIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+        
+        .category-section {
+            margin-bottom: 50px;
+        }
+        
+        .category-title {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(120, 119, 198, 0.5);
+            background: linear-gradient(135deg, #ff6b9d, #7877c6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        .category-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, #ff6b9d, #7877c6);
+        }
+        
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .property-card {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.05), 
+                rgba(255, 255, 255, 0.02));
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .property-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(120, 119, 198, 0.5), 
+                transparent);
+        }
+        
+        .property-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                0 0 50px rgba(120, 119, 198, 0.2),
+                0 0 0 1px rgba(120, 119, 198, 0.2);
+        }
+        
+        .property-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            color: #78dbff;
+        }
+        
+        .property-icon {
+            margin-right: 15px;
+            font-size: 1.8rem;
+            filter: drop-shadow(0 0 10px rgba(120, 219, 255, 0.5));
+        }
+        
+        .property-formula {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            font-size: 1.3rem;
+            text-align: center;
+            border-left: 4px solid #7877c6;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+            color: #ff6b9d;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .property-example {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(120, 119, 198, 0.1);
+            border-radius: 12px;
+            border-left: 4px solid #78dbff;
+            font-size: 1rem;
+            border: 1px solid rgba(120, 119, 198, 0.2);
+        }
+        
+        .video-container {
+            margin-top: 25px;
+            text-align: center;
+        }
+        
+        .video-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #ff6b9d, #7877c6);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.3);
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.2), 
+                transparent);
+            transition: left 0.5s;
+        }
+
+        .video-link:hover::before {
+            left: 100%;
+        }
+        
+        .video-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.5);
+        }
+        
+        .video-icon {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .exercise {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .exercise-title {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: #78dbff;
+            font-weight: 600;
+        }
+        
+        .exercise-problem {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            text-align: center;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            color: #ff6b9d;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            font-size: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .option:hover {
+            background-color: rgba(120, 119, 198, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(120, 119, 198, 0.3);
+        }
+        
+        .option.correct {
+            background-color: rgba(40, 167, 69, 0.2);
+            border: 2px solid #28a745;
+            box-shadow: 0 0 20px rgba(40, 167, 69, 0.3);
+        }
+        
+        .option.incorrect {
+            background-color: rgba(220, 53, 69, 0.2);
+            border: 2px solid #dc3545;
+            box-shadow: 0 0 20px rgba(220, 53, 69, 0.3);
+        }
+        
+        .feedback {
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .feedback.correct {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: #78d892;
+            display: block;
+            border-left: 4px solid #28a745;
+        }
+        
+        .feedback.incorrect {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #ff6b7a;
+            display: block;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .btn {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #7877c6, #5a59a8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(120, 119, 198, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.2), 
+                transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(120, 119, 198, 0.6);
+        }
+        
+        .btn:disabled {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-close {
+            background: linear-gradient(135deg, #ff6b9d, #e4558d);
+        }
+        
+        .score-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-bar {
+            height: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+            width: 250px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, #78dbff, #7877c6);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+        }
+
+        .progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.3), 
+                transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        /* Estilos para Tetris */
+        .tetris-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .tetris-game-area {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .tetris-board {
+            border: 3px solid rgba(120, 119, 198, 0.5);
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 10px;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.3),
+                0 0 30px rgba(120, 119, 198, 0.2);
+        }
+        
+        .tetris-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            min-width: 180px;
+        }
+        
+        .tetris-info {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .tetris-info h3 {
+            color: #78dbff;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .tetris-next-piece {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 2px solid rgba(120, 119, 198, 0.5);
+            border-radius: 10px;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tetris-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .tetris-control-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #7877c6, #5a59a8);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(120, 119, 198, 0.3);
+        }
+        
+        .tetris-control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(120, 119, 198, 0.5);
+        }
+
+        /* Nuevos botones de control para Tetris */
+        .tetris-game-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .tetris-game-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #7877c6, #5a59a8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(120, 119, 198, 0.3);
+        }
+        
+        .tetris-game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(120, 119, 198, 0.5);
+        }
+        
+        .tetris-game-btn:active {
+            transform: translateY(0);
+        }
+        
+        .derivative-exercise-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .derivative-exercise-content {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.1), 
+                rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 650px;
+            width: 90%;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 100px rgba(120, 119, 198, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+            gap: 15px;
+        }
+
+        /* Sección de créditos */
+        .credits {
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .credits p {
+            margin: 8px 0;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .credits .authors {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .credits .author-name {
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            padding: 10px 20px;
+        }
+        
+        .credits .institution {
+            font-weight: 600;
+            color: #78dbff;
+            margin-top: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .credits .career {
+            font-weight: 500;
+            color: #78dbff;
+            margin: 5px 0;
+            font-size: 1.2rem;
+        }
+        
+        .credits .elaborated-by {
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .properties-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .property-formula {
+                font-size: 1.1rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                text-align: center;
+            }
+            
+            .tetris-game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tetris-sidebar {
+                flex-direction: row;
+                justify-content: space-between;
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .modal-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .credits .authors {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        /* Efectos de partículas */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(120, 219, 255, 0.5);
+            border-radius: 50%;
+            animation: float 6s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <h1>Cálculo Diferencial</h1>
+            <p class="subtitle">APRENDE DERIVADAS DESDE CERO</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="tabs">
+                <div class="tab active" data-tab="properties">🚀 Propiedades</div>
+                <div class="tab" data-tab="practice">🎯 Práctica</div>
+                <div class="tab" data-tab="tetris">🎮 Tetris</div>
+            </div>
+            <!-- Reglas de Operaciones Básicas -->
+                <div class="category-section">
+                    <h3 class="category-title">🔧 Reglas de Operaciones</h3>
+                    <div class="properties-grid">
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">➕</span>
+                                <span>Regla de la Suma</span>
+                            </div>
+                            <p>La derivada de una suma es la suma de las derivadas.</p>
+                            <div class="property-formula">
+                                d/dx [u + v] = u' + v'
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = x² + sin(x), entonces f'(x) = 2x + cos(x)
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">➖</span>
+                                <span>Regla de la Resta</span>
+                            </div>
+                            <p>La derivada de una resta es la resta de las derivadas.</p>
+                            <div class="property-formula">
+                                d/dx [u - v] = u' - v'
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = x³ - cos(x), entonces f'(x) = 3x² + sin(x)
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">✖️</span>
+                                <span>Regla del Producto</span>
+                            </div>
+                            <p>Derivada del producto de dos funciones.</p>
+                            <div class="property-formula">
+                                d/dx [u·v] = u'·v + u·v'
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = x²·sin(x), entonces f'(x) = 2x·sin(x) + x²·cos(x)
+                            </div>
+                        </div>
+
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">➗</span>
+                                <span>Regla del Cociente</span>
+                            </div>
+                            <p>Derivada del cociente de dos funciones.</p>
+                            <div class="property-formula">
+                                d/dx [u/v] = (u'·v - u·v')/v²
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = sin(x)/x, entonces f'(x) = (x·cos(x) - sin(x))/x²
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">⛓️</span>
+                                <span>Regla de la Cadena</span>
+                            </div>
+                            <p>Derivada de funciones compuestas.</p>
+                            <div class="property-formula">
+                                d/dx [f(g(x))] = f'(g(x)) · g'(x)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = sin(x²), entonces f'(x) = cos(x²)·2x
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <div id="properties" class="content active">
+                <h2>Propiedades de Derivadas</h2>
+                <p>Explora y aprende derivadas desde cero:</p>
+                
+                <!-- Derivadas Básicas -->
+                <div class="category-section">
+                    <h3 class="category-title">📚 Derivadas Básicas</h3>
+                    <div class="properties-grid">
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">⚡</span>
+                                <span>Derivada de Constante</span>
+                            </div>
+                            <p>La derivada de cualquier constante es cero.</p>
+                            <div class="property-formula">
+                                d/dx [c] = 0
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = 5, entonces f'(x) = 0
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔢</span>
+                                <span>Regla de la Potencia</span>
+                            </div>
+                            <p>Para derivar una función de la forma xⁿ.</p>
+                            <div class="property-formula">
+                                d/dx [xⁿ] = n·xⁿ⁻¹
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = x³, entonces f'(x) = 3x²
+                            </div>
+                        </div>
+
+                        <!-- Derivada de Raíz -->
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">📏</span>
+                                <span>Derivada de Raíz Cuadrada</span>
+                            </div>
+                            <p>Derivada de la función raíz cuadrada.</p>
+                            <div class="property-formula">
+                                d/dx [√x] = 1/(2√x)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = √(3x), entonces f'(x) = 3/(2√(3x))
+                            </div>
+                        </div>
+
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">📐</span>
+                                <span>Derivada de Raíz n-ésima</span>
+                            </div>
+                            <p>Derivada de la función raíz n-ésima.</p>
+                            <div class="property-formula">
+                                d/dx [ⁿ√x] = 1/(n·ⁿ√xⁿ⁻¹)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = ³√x, entonces f'(x) = 1/(3·³√x²)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Derivadas Exponenciales y Logarítmicas -->
+                <div class="category-section">
+                    <h3 class="category-title">📊 Derivadas Exponenciales y Logarítmicas</h3>
+                    <div class="properties-grid">
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">📈</span>
+                                <span>Derivada de eˣ</span>
+                            </div>
+                            <p>La derivada de la función exponencial natural es ella misma.</p>
+                            <div class="property-formula">
+                                d/dx [eˣ] = eˣ
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = e³ˣ, entonces f'(x) = 3e³ˣ
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔢</span>
+                                <span>Derivada de aˣ</span>
+                            </div>
+                            <p>Derivada de la función exponencial con base a.</p>
+                            <div class="property-formula">
+                                d/dx [aˣ] = aˣ · ln(a)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = 2ˣ, entonces f'(x) = 2ˣ · ln(2)
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">📉</span>
+                                <span>Derivada de ln(x)</span>
+                            </div>
+                            <p>La derivada del logaritmo natural es 1/x.</p>
+                            <div class="property-formula">
+                                d/dx [ln(x)] = 1/x
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = ln(5x), entonces f'(x) = 1/x
+                            </div>
+                        </div>
+
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">📊</span>
+                                <span>Derivada de logₐ(x)</span>
+                            </div>
+                            <p>Derivada del logaritmo con base a.</p>
+                            <div class="property-formula">
+                                d/dx [logₐ(x)] = 1/(x·ln(a))
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = log₂(x), entonces f'(x) = 1/(x·ln(2))
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔍</span>
+                                <span>Derivada de ln|u|</span>
+                            </div>
+                            <p>Derivada del logaritmo natural del valor absoluto.</p>
+                            <div class="property-formula">
+                                d/dx [ln|u|] = u'/u
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = ln|x²+1|, entonces f'(x) = 2x/(x²+1)
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">⚡</span>
+                                <span>Derivada de uᵛ</span>
+                            </div>
+                            <p>Derivada de una función elevada a otra función.</p>
+                            <div class="property-formula">
+                                d/dx [uᵛ] = uᵛ · (v'·ln(u) + v·u'/u)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = xˣ, entonces f'(x) = xˣ · (ln(x) + 1)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Derivadas Trigonométricas -->
+                <div class="category-section">
+                    <h3 class="category-title">📐 Derivadas Trigonométricas</h3>
+                    <div class="properties-grid">
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🌊</span>
+                                <span>Derivada del Seno</span>
+                            </div>
+                            <p>La derivada de la función seno es el coseno.</p>
+                            <div class="property-formula">
+                                d/dx [sin(x)] = cos(x)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = sin(3x), entonces f'(x) = 3cos(3x)
+                            </div>
+                            <div class="video-container">
+                                <a href="https://www.youtube.com/watch?v=YBLXR0dbTyw" target="_blank" class="video-link">
+                                    <span class="video-icon">🎥</span>
+                                    Ver Explicación
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🌀</span>
+                                <span>Derivada del Coseno</span>
+                            </div>
+                            <p>La derivada de la función coseno es el negativo del seno.</p>
+                            <div class="property-formula">
+                                d/dx [cos(x)] = -sin(x)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = cos(2x), entonces f'(x) = -2sin(2x)
+                            </div>
+                            <div class="video-container">
+                                <a href="https://www.youtube.com/watch?v=i3NoMc3LRdE" target="_blank" class="video-link">
+                                    <span class="video-icon">🎥</span>
+                                    Ver Explicación
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">📈</span>
+                                <span>Derivada de la Tangente</span>
+                            </div>
+                            <p>La derivada de la función tangente es la secante al cuadrado.</p>
+                            <div class="property-formula">
+                                d/dx [tan(x)] = sec²(x)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = tan(x²), entonces f'(x) = 2x·sec²(x²)
+                            </div>
+                            <div class="video-container">
+                                <a href="https://www.youtube.com/watch?v=oW3GqGZUv54" target="_blank" class="video-link">
+                                    <span class="video-icon">🎥</span>
+                                    Ver Explicación
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">📉</span>
+                                <span>Derivada de la Cotangente</span>
+                            </div>
+                            <p>La derivada de la función cotangente es el negativo de la cosecante al cuadrado.</p>
+                            <div class="property-formula">
+                                d/dx [cot(x)] = -csc²(x)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = cot(5x), entonces f'(x) = -5csc²(5x)
+                            </div>
+                            <div class="video-container">
+                                <a href="https://www.youtube.com/watch?v=dlRfFiYuzgw" target="_blank" class="video-link">
+                                    <span class="video-icon">🎥</span>
+                                    Ver Explicación
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔺</span>
+                                <span>Derivada de la Secante</span>
+                            </div>
+                            <p>La derivada de la función secante es la secante por tangente.</p>
+                            <div class="property-formula">
+                                d/dx [sec(x)] = sec(x)tan(x)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = sec(4x), entonces f'(x) = 4sec(4x)tan(4x)
+                            </div>
+                            <div class="video-container">
+                                <a href="https://www.youtube.com/watch?v=eKyBpc3jFrc" target="_blank" class="video-link">
+                                    <span class="video-icon">🎥</span>
+                                    Ver Explicación
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔻</span>
+                                <span>Derivada de la Cosecante</span>
+                            </div>
+                            <p>La derivada de la función cosecante es el negativo de la cosecante por cotangente.</p>
+                            <div class="property-formula">
+                                d/dx [csc(x)] = -csc(x)cot(x)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = csc(x³), entonces f'(x) = -3x²csc(x³)cot(x³)
+                            </div>
+                            <div class="video-container">
+                                <a href="https://www.youtube.com/watch?v=X0zdD2OZNQA" target="_blank" class="video-link">
+                                    <span class="video-icon">🎥</span>
+                                    Ver Explicación
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Derivadas de Funciones Inversas -->
+                <div class="category-section">
+                    <h3 class="category-title">🔄 Derivadas de Funciones Inversas</h3>
+                    <div class="properties-grid">
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔄</span>
+                                <span>Derivada del Arcoseno</span>
+                            </div>
+                            <p>La derivada de la función arcoseno.</p>
+                            <div class="property-formula">
+                                d/dx [arcsin(x)] = 1/√(1-x²)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = arcsin(2x), entonces f'(x) = 2/√(1-4x²)
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔄</span>
+                                <span>Derivada del Arcocoseno</span>
+                            </div>
+                            <p>La derivada de la función arcocoseno.</p>
+                            <div class="property-formula">
+                                d/dx [arccos(x)] = -1/√(1-x²)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = arccos(3x), entonces f'(x) = -3/√(1-9x²)
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔄</span>
+                                <span>Derivada del Arcotangente</span>
+                            </div>
+                            <p>La derivada de la función arcotangente.</p>
+                            <div class="property-formula">
+                                d/dx [arctan(x)] = 1/(1+x²)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = arctan(x²), entonces f'(x) = 2x/(1+x⁴)
+                            </div>
+                        </div>
+
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔄</span>
+                                <span>Derivada del Arcocotangente</span>
+                            </div>
+                            <p>La derivada de la función arcocotangente.</p>
+                            <div class="property-formula">
+                                d/dx [arccot(x)] = -1/(1+x²)
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = arccot(3x), entonces f'(x) = -3/(1+9x²)
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔄</span>
+                                <span>Derivada del Arcosecante</span>
+                            </div>
+                            <p>La derivada de la función arcosecante.</p>
+                            <div class="property-formula">
+                                d/dx [arcsec(x)] = 1/(|x|√(x²-1))
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = arcsec(2x), entonces f'(x) = 2/(|2x|√(4x²-1))
+                            </div>
+                        </div>
+                        
+                        <div class="property-card">
+                            <div class="property-title">
+                                <span class="property-icon">🔄</span>
+                                <span>Derivada del Arcocosecante</span>
+                            </div>
+                            <p>La derivada de la función arcocosecante.</p>
+                            <div class="property-formula">
+                                d/dx [arccsc(x)] = -1/(|x|√(x²-1))
+                            </div>
+                            <div class="property-example">
+                                <strong>Ejemplo:</strong> Si f(x) = arccsc(3x), entonces f'(x) = -3/(|3x|√(9x²-1))
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="practice" class="content">
+                <h2>Práctica de Derivadas</h2>
+                <p>Pon a prueba tus habilidades con nuestros ejercicios interactivos:</p>
+                
+                <div class="exercise">
+                    <div class="exercise-title">Ejercicio <span id="exercise-number">1</span> de 30</div>
+                    <div class="exercise-problem" id="problem">Deriva: f(x) = 3x² + 5x - 2</div>
+                    
+                    <div class="options" id="options">
+                        <!-- Las opciones se generarán dinámicamente -->
+                    </div>
+                    
+                    <div class="feedback" id="feedback"></div>
+                    
+                    <button class="btn" id="next-btn" disabled>Siguiente ejercicio</button>
+                </div>
+                
+                <div class="score-container">
+                    <div>
+                        <strong>Puntuación:</strong> <span id="score">0</span>/30
+                    </div>
+                    <div>
+                        <strong>Progreso:</strong>
+                        <div class="progress-bar">
+                            <div class="progress" id="progress"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tetris" class="content">
+                <h2>Tetris Neural</h2>
+                <p>Desconecta y activa tu mente con nuestro Tetris mejorado:</p>
+                
+                <div class="tetris-container">
+                    <div class="tetris-game-area">
+                        <div class="tetris-board-container">
+                            <canvas id="tetris-board" width="250" height="500"></canvas>
+                        </div>
+                        
+                        <div class="tetris-sidebar">
+                            <div class="tetris-info">
+                                <h3>Puntuación</h3>
+                                <div id="tetris-score">0</div>
+                            </div>
+                            
+                            <div class="tetris-info">
+                                <h3>Nivel</h3>
+                                <div id="tetris-level">1</div>
+                            </div>
+                            
+                            <div class="tetris-info">
+                                <h3>Siguiente pieza</h3>
+                                <canvas id="next-piece" width="100" height="100"></canvas>
+                            </div>
+                            
+                            <div class="tetris-info">
+                                <h3>Controles</h3>
+                                <p>← → : Mover</p>
+                                <p>↑ : Rotar</p>
+                                <p>↓ : Bajar</p>
+                                <p>Espacio : Caída rápida</p>
+                            </div>
+
+                            <!-- Nuevos botones de control para Tetris -->
+                            <div class="tetris-info">
+                                <h3>Controles Móviles</h3>
+                                <div class="tetris-game-buttons">
+                                    <button class="tetris-game-btn" id="left-btn">←</button>
+                                    <button class="tetris-game-btn" id="rotate-btn">↻</button>
+                                    <button class="tetris-game-btn" id="right-btn">→</button>
+                                    <button class="tetris-game-btn" id="down-btn" style="grid-column: 2;">↓</button>
+                                    <button class="tetris-game-btn" id="hard-drop-btn" style="grid-column: 1 / span 3;">Caída Rápida</button>
+                                </div>
+                            </div>
+                            
+                            <div class="tetris-controls">
+                                <button class="tetris-control-btn" id="start-btn">Iniciar</button>
+                                <button class="tetris-control-btn" id="pause-btn">Pausa</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de créditos -->
+        <div class="credits">
+            <p class="institution">UNIVERSIDAD NACIONAL DE JULIACA</p>
+            <p class="career">Carrera Profesional de Software y Sistemas</p>
+            <p class="elaborated-by">Elaborado por:</p>
+            <div class="authors">
+                <div class="author">
+                    <p class="author-name">Cristhofer Josue Mendoza Callata</p>
+                </div>
+                <div class="author">
+                    <p class="author-name">Sarahi Chavez Singuña</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ejercicio de derivadas cuando pierdes en Tetris -->
+    <div id="derivative-modal" class="derivative-exercise-modal">
+        <div class="derivative-exercise-content">
+            <h2>¡Juego Terminado!</h2>
+            <p>Resuelve este ejercicio para continuar:</p>
+            
+            <div class="exercise">
+                <div class="exercise-problem" id="modal-problem">Deriva: f(x) = 3x² + 5x - 2</div>
+                
+                <div class="options" id="modal-options">
+                    <!-- Las opciones se generarán dinámicamente -->
+                </div>
+                
+                <div class="feedback" id="modal-feedback"></div>
+                
+                <div class="modal-buttons">
+                    <button class="btn" id="modal-continue-btn" disabled>Continuar Jugando</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== EFECTO DE PARTÍCULAS ==========
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Posición aleatoria
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                
+                // Tamaño aleatorio
+                const size = Math.random() * 3 + 1;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // ========== SISTEMA DE PESTAÑAS ==========
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remover clase active de todas las pestañas y contenidos
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+                
+                // Agregar clase active a la pestaña clickeada
+                tab.classList.add('active');
+                
+                // Mostrar el contenido correspondiente
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+                
+                // Inicializar Tetris si es necesario
+                if (tabId === 'tetris') {
+                    initTetris();
+                }
+            });
+        });
+
+        // ========== EJERCICIOS DE PRÁCTICA ==========
+        const exercises = [
+            {
+                problem: "Deriva: f(x) = 3x² + 5x - 2",
+                options: ["6x + 5", "3x + 5", "6x² + 5", "6x"],
+                correct: 0,
+                explanation: "Usando la regla de la potencia: 3·2x¹ + 5·1x⁰ - 0 = 6x + 5"
+            },
+            {
+                problem: "Deriva: f(x) = sin(2x)",
+                options: ["2cos(2x)", "cos(2x)", "2sin(2x)", "-2cos(2x)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: cos(2x)·2 = 2cos(2x)"
+            },
+            {
+                problem: "Deriva: f(x) = e³ˣ",
+                options: ["3e³ˣ", "e³ˣ", "3e²ˣ", "e²ˣ"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: e³ˣ·3 = 3e³ˣ"
+            },
+            {
+                problem: "Deriva: f(x) = ln(5x)",
+                options: ["1/x", "5/x", "1/(5x)", "5x"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: (1/(5x))·5 = 1/x"
+            },
+            {
+                problem: "Deriva: f(x) = x·cos(x)",
+                options: ["cos(x) - x·sin(x)", "cos(x) + x·sin(x)", "-x·sin(x)", "x·cos(x) - sin(x)"],
+                correct: 0,
+                explanation: "Usando la regla del producto: 1·cos(x) + x·(-sin(x)) = cos(x) - x·sin(x)"
+            },
+            {
+                problem: "Deriva: f(x) = √(4x)",
+                options: ["2/√(4x)", "1/√(4x)", "2/√x", "1/√x"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: (1/(2√(4x)))·4 = 2/√(4x)"
+            },
+            {
+                problem: "Deriva: f(x) = tan(x²)",
+                options: ["2x·sec²(x²)", "sec²(x²)", "2x·tan(x²)", "x·sec²(x²)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: sec²(x²)·2x = 2x·sec²(x²)"
+            },
+            {
+                problem: "Deriva: f(x) = (x²+1)³",
+                options: ["6x(x²+1)²", "3(x²+1)²", "2x(x²+1)²", "3x(x²+1)²"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: 3(x²+1)²·2x = 6x(x²+1)²"
+            },
+            {
+                problem: "Deriva: f(x) = 2ˣ",
+                options: ["2ˣ·ln(2)", "2ˣ", "x·2ˣ⁻¹", "2ˣ/ln(2)"],
+                correct: 0,
+                explanation: "Usando la fórmula para derivadas exponenciales: 2ˣ·ln(2)"
+            },
+            {
+                problem: "Deriva: f(x) = arcsin(3x)",
+                options: ["3/√(1-9x²)", "1/√(1-9x²)", "3/√(1-3x²)", "1/√(1-3x²)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: (1/√(1-(3x)²))·3 = 3/√(1-9x²)"
+            },
+            {
+                problem: "Deriva: f(x) = x/(x+1)",
+                options: ["1/(x+1)²", "1/(x+1)", "x/(x+1)²", "-1/(x+1)²"],
+                correct: 0,
+                explanation: "Usando la regla del cociente: (1·(x+1) - x·1)/(x+1)² = 1/(x+1)²"
+            },
+            {
+                problem: "Deriva: f(x) = eˣ·sin(x)",
+                options: ["eˣ(sin(x)+cos(x))", "eˣ(cos(x)-sin(x))", "eˣ·cos(x)", "eˣ·sin(x)"],
+                correct: 0,
+                explanation: "Usando la regla del producto: eˣ·sin(x) + eˣ·cos(x) = eˣ(sin(x)+cos(x))"
+            },
+            {
+                problem: "Deriva: f(x) = ln(x²+1)",
+                options: ["2x/(x²+1)", "1/(x²+1)", "2x/(x²)", "x/(x²+1)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: (1/(x²+1))·2x = 2x/(x²+1)"
+            },
+            {
+                problem: "Deriva: f(x) = ³√(x²)",
+                options: ["2/(3·³√x)", "2x/3", "2/(3x)", "1/(3·³√x)"],
+                correct: 0,
+                explanation: "f(x) = x^(2/3), usando regla de la potencia: (2/3)x^(-1/3) = 2/(3·³√x)"
+            },
+            {
+                problem: "Deriva: f(x) = sec(2x)",
+                options: ["2sec(2x)tan(2x)", "sec(2x)tan(2x)", "2sec²(2x)", "sec²(2x)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: sec(2x)tan(2x)·2 = 2sec(2x)tan(2x)"
+            },
+            // NUEVOS 15 EJERCICIOS ADICIONALES
+            {
+                problem: "Deriva: f(x) = 4x³ - 2x² + 7x - 1",
+                options: ["12x² - 4x + 7", "12x² - 4x", "12x² + 4x + 7", "4x² - 2x + 7"],
+                correct: 0,
+                explanation: "Usando la regla de la potencia: 4·3x² - 2·2x¹ + 7·1x⁰ - 0 = 12x² - 4x + 7"
+            },
+            {
+                problem: "Deriva: f(x) = cos(3x)",
+                options: ["-3sin(3x)", "3sin(3x)", "-sin(3x)", "3cos(3x)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: -sin(3x)·3 = -3sin(3x)"
+            },
+            {
+                problem: "Deriva: f(x) = 5ˣ",
+                options: ["5ˣ·ln(5)", "5ˣ", "x·5ˣ⁻¹", "5ˣ/ln(5)"],
+                correct: 0,
+                explanation: "Usando la fórmula para derivadas exponenciales: 5ˣ·ln(5)"
+            },
+            {
+                problem: "Deriva: f(x) = ln(2x²)",
+                options: ["2/x", "1/x", "2/(x²)", "4/x"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: (1/(2x²))·4x = 2/x"
+            },
+            {
+                problem: "Deriva: f(x) = x·eˣ",
+                options: ["eˣ(x + 1)", "eˣ", "x·eˣ", "eˣ(x - 1)"],
+                correct: 0,
+                explanation: "Usando la regla del producto: 1·eˣ + x·eˣ = eˣ(x + 1)"
+            },
+            {
+                problem: "Deriva: f(x) = √(x³)",
+                options: ["(3√x)/2", "3x²/(2√x³)", "3√x", "(3x²)/2"],
+                correct: 1,
+                explanation: "f(x) = x^(3/2), usando regla de la potencia: (3/2)x^(1/2) = 3x²/(2√x³)"
+            },
+            {
+                problem: "Deriva: f(x) = cot(4x)",
+                options: ["-4csc²(4x)", "4csc²(4x)", "-csc²(4x)", "4cot(4x)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: -csc²(4x)·4 = -4csc²(4x)"
+            },
+            {
+                problem: "Deriva: f(x) = (2x+1)⁴",
+                options: ["8(2x+1)³", "4(2x+1)³", "2(2x+1)³", "(2x+1)³"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: 4(2x+1)³·2 = 8(2x+1)³"
+            },
+            {
+                problem: "Deriva: f(x) = log₃(x)",
+                options: ["1/(x·ln(3))", "1/x", "1/(x·ln(10))", "1/(x·log₃(e))"],
+                correct: 0,
+                explanation: "Usando la fórmula para derivadas logarítmicas: 1/(x·ln(3))"
+            },
+            {
+                problem: "Deriva: f(x) = sin(x)·cos(x)",
+                options: ["cos²(x) - sin²(x)", "cos²(x) + sin²(x)", "2cos(x)sin(x)", "sin²(x) - cos²(x)"],
+                correct: 0,
+                explanation: "Usando la regla del producto: cos(x)·cos(x) + sin(x)·(-sin(x)) = cos²(x) - sin²(x)"
+            },
+            {
+                problem: "Deriva: f(x) = e^(2x+1)",
+                options: ["2e^(2x+1)", "e^(2x+1)", "2e^(2x)", "e^(2x)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: e^(2x+1)·2 = 2e^(2x+1)"
+            },
+            {
+                problem: "Deriva: f(x) = 1/x",
+                options: ["-1/x²", "1/x²", "-x²", "ln|x|"],
+                correct: 0,
+                explanation: "f(x) = x⁻¹, usando regla de la potencia: -1·x⁻² = -1/x²"
+            },
+            {
+                problem: "Deriva: f(x) = arctan(2x)",
+                options: ["2/(1+4x²)", "1/(1+4x²)", "2/(1+x²)", "1/(1+2x²)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: (1/(1+(2x)²))·2 = 2/(1+4x²)"
+            },
+            {
+                problem: "Deriva: f(x) = x²·ln(x)",
+                options: ["2x·ln(x) + x", "2x·ln(x)", "x·ln(x) + x", "2x + 1/x"],
+                correct: 0,
+                explanation: "Usando la regla del producto: 2x·ln(x) + x²·(1/x) = 2x·ln(x) + x"
+            },
+            {
+                problem: "Deriva: f(x) = csc(3x)",
+                options: ["-3csc(3x)cot(3x)", "3csc(3x)cot(3x)", "-csc(3x)cot(3x)", "3csc²(3x)"],
+                correct: 0,
+                explanation: "Usando la regla de la cadena: -csc(3x)cot(3x)·3 = -3csc(3x)cot(3x)"
+            }
+        ];
+
+        let currentExercise = 0;
+        let score = 0;
+
+        function loadExercise() {
+            const exercise = exercises[currentExercise];
+            document.getElementById('exercise-number').textContent = currentExercise + 1;
+            document.getElementById('problem').textContent = exercise.problem;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            // Mezclar las opciones
+            const shuffledOptions = [...exercise.options];
+            for (let i = shuffledOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+            }
+            
+            shuffledOptions.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => checkAnswer(index, shuffledOptions, exercise));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('next-btn').disabled = true;
+            
+            updateProgressBar();
+        }
+
+        function checkAnswer(selectedIndex, shuffledOptions, exercise) {
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            
+            // Encontrar el índice correcto en las opciones mezcladas
+            const correctAnswer = exercise.options[exercise.correct];
+            const correctIndex = shuffledOptions.indexOf(correctAnswer);
+            
+            options.forEach((option, index) => {
+                if (index === correctIndex) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && index !== correctIndex) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (selectedIndex === correctIndex) {
+                feedback.textContent = '¡Correcto! ' + exercise.explanation;
+                feedback.className = 'feedback correct';
+                score++;
+                document.getElementById('score').textContent = score;
+            } else {
+                feedback.textContent = `Incorrecto. La respuesta correcta es: ${correctAnswer}. ${exercise.explanation}`;
+                feedback.className = 'feedback incorrect';
+            }
+            
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextExercise() {
+            currentExercise++;
+            
+            if (currentExercise < exercises.length) {
+                loadExercise();
+            } else {
+                document.getElementById('problem').textContent = '¡Has completado todos los ejercicios!';
+                document.getElementById('options').innerHTML = '';
+                document.getElementById('feedback').className = 'feedback';
+                document.getElementById('feedback').textContent = `Puntuación final: ${score}/${exercises.length}`;
+                document.getElementById('next-btn').disabled = true;
+                
+                const restartBtn = document.createElement('button');
+                restartBtn.className = 'btn';
+                restartBtn.textContent = 'Reiniciar Práctica';
+                restartBtn.addEventListener('click', restartPractice);
+                document.querySelector('.exercise').appendChild(restartBtn);
+            }
+        }
+
+        function restartPractice() {
+            currentExercise = 0;
+            score = 0;
+            document.getElementById('score').textContent = score;
+            const lastButton = document.querySelector('.exercise button:last-child');
+            if (lastButton && lastButton.textContent === 'Reiniciar Práctica') {
+                lastButton.remove();
+            }
+            loadExercise();
+        }
+
+        function updateProgressBar() {
+            const progress = document.getElementById('progress');
+            const percentage = (currentExercise / exercises.length) * 100;
+            progress.style.width = `${percentage}%`;
+        }
+
+        // ========== TETRIS ==========
+        function initTetris() {
+            const canvas = document.getElementById('tetris-board');
+            const ctx = canvas.getContext('2d');
+            const nextCanvas = document.getElementById('next-piece');
+            const nextCtx = nextCanvas.getContext('2d');
+            
+            const BOARD_WIDTH = 10;
+            const BOARD_HEIGHT = 20;
+            const BLOCK_SIZE = 25;
+            
+            let board = Array(BOARD_HEIGHT).fill().map(() => Array(BOARD_WIDTH).fill(0));
+            let score = 0;
+            let level = 1;
+            let lines = 0;
+            let gameOver = false;
+            let isPaused = false;
+            let dropCounter = 0;
+            let dropInterval = 1000;
+            let lastTime = 0;
+            
+            const PIECES = [
+                { 
+                    shape: [
+                        [0, 0, 0, 0],
+                        [1, 1, 1, 1],
+                        [0, 0, 0, 0],
+                        [0, 0, 0, 0]
+                    ], 
+                    color: '#00f0f0' 
+                },
+                { 
+                    shape: [
+                        [1, 0, 0],
+                        [1, 1, 1],
+                        [0, 0, 0]
+                    ], 
+                    color: '#0000f0' 
+                },
+                { 
+                    shape: [
+                        [0, 0, 1],
+                        [1, 1, 1],
+                        [0, 0, 0]
+                    ], 
+                    color: '#f0a000' 
+                },
+                { 
+                    shape: [
+                        [1, 1],
+                        [1, 1]
+                    ], 
+                    color: '#f0f000' 
+                },
+                { 
+                    shape: [
+                        [0, 1, 1],
+                        [1, 1, 0],
+                        [0, 0, 0]
+                    ], 
+                    color: '#00f000' 
+                },
+                { 
+                    shape: [
+                        [0, 1, 0],
+                        [1, 1, 1],
+                        [0, 0, 0]
+                    ], 
+                    color: '#a000f0' 
+                },
+                { 
+                    shape: [
+                        [1, 1, 0],
+                        [0, 1, 1],
+                        [0, 0, 0]
+                    ], 
+                    color: '#f00000' 
+                }
+            ];
+            
+            let currentPiece = null;
+            let nextPiece = null;
+            
+            function createPiece() {
+                if (nextPiece) {
+                    currentPiece = {
+                        ...nextPiece,
+                        x: Math.floor(BOARD_WIDTH / 2) - Math.floor(nextPiece.shape[0].length / 2),
+                        y: 0
+                    };
+                } else {
+                    const pieceIndex = Math.floor(Math.random() * PIECES.length);
+                    currentPiece = {
+                        ...PIECES[pieceIndex],
+                        x: Math.floor(BOARD_WIDTH / 2) - Math.floor(PIECES[pieceIndex].shape[0].length / 2),
+                        y: 0
+                    };
+                }
+                
+                const pieceIndex = Math.floor(Math.random() * PIECES.length);
+                nextPiece = PIECES[pieceIndex];
+                
+                drawNextPiece();
+                
+                // Verificar si el juego termina
+                if (checkCollision()) {
+                    gameOver = true;
+                    showDerivativeModal();
+                }
+            }
+            
+            function drawNextPiece() {
+                nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+                if (!nextPiece) return;
+                
+                const piece = nextPiece;
+                const blockSize = 20;
+                const offsetX = (nextCanvas.width - piece.shape[0].length * blockSize) / 2;
+                const offsetY = (nextCanvas.height - piece.shape.length * blockSize) / 2;
+                
+                piece.shape.forEach((row, y) => {
+                    row.forEach((value, x) => {
+                        if (value) {
+                            nextCtx.fillStyle = piece.color;
+                            nextCtx.fillRect(offsetX + x * blockSize, offsetY + y * blockSize, blockSize, blockSize);
+                            nextCtx.strokeStyle = '#000';
+                            nextCtx.strokeRect(offsetX + x * blockSize, offsetY + y * blockSize, blockSize, blockSize);
+                        }
+                    });
+                });
+            }
+            
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Dibujar tablero
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Dibujar piezas colocadas
+                board.forEach((row, y) => {
+                    row.forEach((value, x) => {
+                        if (value) {
+                            ctx.fillStyle = value;
+                            ctx.fillRect(x * BLOCK_SIZE, y * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+                            ctx.strokeStyle = '#000';
+                            ctx.strokeRect(x * BLOCK_SIZE, y * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+                        }
+                    });
+                });
+                
+                // Dibujar pieza actual
+                if (currentPiece && !gameOver) {
+                    currentPiece.shape.forEach((row, y) => {
+                        row.forEach((value, x) => {
+                            if (value) {
+                                ctx.fillStyle = currentPiece.color;
+                                ctx.fillRect((currentPiece.x + x) * BLOCK_SIZE, (currentPiece.y + y) * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+                                ctx.strokeStyle = '#000';
+                                ctx.strokeRect((currentPiece.x + x) * BLOCK_SIZE, (currentPiece.y + y) * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+                            }
+                        });
+                    });
+                }
+                
+                // Game Over
+                if (gameOver) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = 'white';
+                    ctx.font = '24px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('¡Juego Terminado!', canvas.width / 2, canvas.height / 2 - 15);
+                    ctx.font = '16px Arial';
+                    ctx.fillText('Puntuación: ' + score, canvas.width / 2, canvas.height / 2 + 15);
+                }
+            }
+            
+            function update(time = 0) {
+                if (isPaused || gameOver) {
+                    requestAnimationFrame(update);
+                    return;
+                }
+                
+                const deltaTime = time - lastTime;
+                lastTime = time;
+                
+                dropCounter += deltaTime;
+                if (dropCounter > dropInterval) {
+                    dropPiece();
+                    dropCounter = 0;
+                }
+                
+                draw();
+                requestAnimationFrame(update);
+            }
+            
+            function dropPiece() {
+                if (!currentPiece) return;
+                
+                currentPiece.y++;
+                if (checkCollision()) {
+                    currentPiece.y--;
+                    mergePiece();
+                    clearLines();
+                    createPiece();
+                }
+            }
+            
+            function checkCollision() {
+                if (!currentPiece) return false;
+                
+                for (let y = 0; y < currentPiece.shape.length; y++) {
+                    for (let x = 0; x < currentPiece.shape[y].length; x++) {
+                        if (currentPiece.shape[y][x]) {
+                            const boardX = currentPiece.x + x;
+                            const boardY = currentPiece.y + y;
+                            
+                            if (boardX < 0 || boardX >= BOARD_WIDTH || boardY >= BOARD_HEIGHT || 
+                                (boardY >= 0 && board[boardY][boardX])) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
+            
+            function mergePiece() {
+                if (!currentPiece) return;
+                
+                currentPiece.shape.forEach((row, y) => {
+                    row.forEach((value, x) => {
+                        if (value) {
+                            const boardX = currentPiece.x + x;
+                            const boardY = currentPiece.y + y;
+                            if (boardY >= 0) {
+                                board[boardY][boardX] = currentPiece.color;
+                            }
+                        }
+                    });
+                });
+            }
+            
+            function clearLines() {
+                let linesCleared = 0;
+                
+                for (let y = BOARD_HEIGHT - 1; y >= 0; y--) {
+                    if (board[y].every(value => value !== 0)) {
+                        board.splice(y, 1);
+                        board.unshift(Array(BOARD_WIDTH).fill(0));
+                        linesCleared++;
+                        y++;
+                    }
+                }
+                
+                if (linesCleared > 0) {
+                    lines += linesCleared;
+                    score += [0, 40, 100, 300, 1200][linesCleared] * level;
+                    level = Math.floor(lines / 10) + 1;
+                    dropInterval = 1000 / level;
+                    
+                    updateDisplay();
+                }
+            }
+            
+            function updateDisplay() {
+                document.getElementById('tetris-score').textContent = score;
+                document.getElementById('tetris-level').textContent = level;
+            }
+            
+            function rotatePiece() {
+                if (!currentPiece) return;
+                
+                const originalShape = currentPiece.shape;
+                const rows = originalShape.length;
+                const cols = originalShape[0].length;
+                
+                const rotated = Array(cols).fill().map(() => Array(rows).fill(0));
+                
+                for (let y = 0; y < rows; y++) {
+                    for (let x = 0; x < cols; x++) {
+                        rotated[x][rows - 1 - y] = originalShape[y][x];
+                    }
+                }
+                
+                currentPiece.shape = rotated;
+                
+                if (checkCollision()) {
+                    currentPiece.shape = originalShape;
+                }
+            }
+            
+            function movePiece(direction) {
+                if (!currentPiece) return;
+                
+                currentPiece.x += direction;
+                if (checkCollision()) {
+                    currentPiece.x -= direction;
+                }
+            }
+            
+            function hardDrop() {
+                if (!currentPiece) return;
+                
+                while (!checkCollision()) {
+                    currentPiece.y++;
+                }
+                currentPiece.y--;
+                mergePiece();
+                clearLines();
+                createPiece();
+            }
+            
+            function resetGame() {
+                board = Array(BOARD_HEIGHT).fill().map(() => Array(BOARD_WIDTH).fill(0));
+                currentPiece = null;
+                nextPiece = null;
+                gameOver = false;
+                score = 0;
+                level = 1;
+                lines = 0;
+                dropCounter = 0;
+                dropInterval = 1000;
+                isPaused = false;
+                
+                updateDisplay();
+                createPiece();
+                draw();
+                requestAnimationFrame(update);
+            }
+            
+            // Controles de teclado
+            document.addEventListener('keydown', event => {
+                if (gameOver || isPaused || !currentPiece) return;
+                
+                switch(event.keyCode) {
+                    case 37: movePiece(-1); break;
+                    case 39: movePiece(1); break;
+                    case 40: dropPiece(); break;
+                    case 38: rotatePiece(); break;
+                    case 32: 
+                        event.preventDefault(); // Evitar que la página se desplace
+                        hardDrop(); 
+                        break;
+                }
+            });
+            
+            // Nuevos controles de botones
+            document.getElementById('left-btn').addEventListener('click', () => {
+                if (!gameOver && !isPaused && currentPiece) {
+                    movePiece(-1);
+                }
+            });
+            
+            document.getElementById('right-btn').addEventListener('click', () => {
+                if (!gameOver && !isPaused && currentPiece) {
+                    movePiece(1);
+                }
+            });
+            
+            document.getElementById('rotate-btn').addEventListener('click', () => {
+                if (!gameOver && !isPaused && currentPiece) {
+                    rotatePiece();
+                }
+            });
+            
+            document.getElementById('down-btn').addEventListener('click', () => {
+                if (!gameOver && !isPaused && currentPiece) {
+                    dropPiece();
+                }
+            });
+            
+            document.getElementById('hard-drop-btn').addEventListener('click', () => {
+                if (!gameOver && !isPaused && currentPiece) {
+                    hardDrop();
+                }
+            });
+            
+            // Controles de botones
+            document.getElementById('start-btn').addEventListener('click', () => {
+                if (gameOver) {
+                    resetGame();
+                } else if (!currentPiece) {
+                    createPiece();
+                    requestAnimationFrame(update);
+                }
+            });
+            
+            document.getElementById('pause-btn').addEventListener('click', () => {
+                if (!gameOver && currentPiece) {
+                    isPaused = !isPaused;
+                    document.getElementById('pause-btn').textContent = isPaused ? 'Continuar' : 'Pausa';
+                }
+            });
+            
+            // Inicializar
+            draw();
+            drawNextPiece();
+            updateDisplay();
+        }
+
+        // ========== MODAL DE DERIVADAS ==========
+        function showDerivativeModal() {
+            const modal = document.getElementById('derivative-modal');
+            const problemElement = document.getElementById('modal-problem');
+            const optionsContainer = document.getElementById('modal-options');
+            const feedbackElement = document.getElementById('modal-feedback');
+            const continueButton = document.getElementById('modal-continue-btn');
+            
+            // Seleccionar un ejercicio aleatorio
+            const randomExercise = exercises[Math.floor(Math.random() * exercises.length)];
+            
+            problemElement.textContent = randomExercise.problem;
+            optionsContainer.innerHTML = '';
+            
+            // Mezclar las opciones
+            const shuffledOptions = [...randomExercise.options];
+            for (let i = shuffledOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+            }
+            
+            shuffledOptions.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => {
+                    // Deshabilitar todas las opciones después de seleccionar una
+                    optionsContainer.querySelectorAll('.option').forEach(opt => {
+                        opt.style.pointerEvents = 'none';
+                    });
+                    
+                    // Encontrar el índice correcto en las opciones mezcladas
+                    const correctAnswer = randomExercise.options[randomExercise.correct];
+                    const correctIndex = shuffledOptions.indexOf(correctAnswer);
+                    
+                    if (index === correctIndex) {
+                        optionElement.classList.add('correct');
+                        feedbackElement.textContent = '¡Correcto! ' + randomExercise.explanation;
+                        feedbackElement.className = 'feedback correct';
+                        continueButton.disabled = false;
+                    } else {
+                        optionElement.classList.add('incorrect');
+                        feedbackElement.textContent = `Incorrecto. La respuesta correcta es: ${correctAnswer}. ${randomExercise.explanation}`;
+                        feedbackElement.className = 'feedback incorrect';
+                        
+                        // Mostrar la opción correcta
+                        optionsContainer.querySelectorAll('.option')[correctIndex].classList.add('correct');
+                    }
+                });
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            feedbackElement.className = 'feedback';
+            feedbackElement.textContent = '';
+            continueButton.disabled = true;
+            
+            // Mostrar el modal
+            modal.style.display = 'flex';
+            
+            // Configurar el botón de continuar
+            continueButton.onclick = function() {
+                modal.style.display = 'none';
+                initTetris();
+            };
+        }
+
+        // ========== INICIALIZACIÓN ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            loadExercise();
+            
+            document.getElementById('next-btn').addEventListener('click', nextExercise);
+        });
+    </script>
+</body>
+</html>
